@@ -1153,15 +1153,19 @@ class Component extends DCLogic {
     const go = () => { const el = this.writingsRef.current; if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - ((document.querySelector('header') || {}).offsetHeight || 90) + 4, behavior: 'smooth' }); };
     if (this.state.writingsRevealed) go(); else this.setState({ writingsRevealed: true }, () => setTimeout(go, 60));
   };
-  writeUrls = ["https://medium.com/@wscsfernando/simplifying-user-interfaces-with-the-law-of-proximity-9d994015f82a","https://medium.com/@wscsfernando/the-importance-of-millers-law-for-ux-design-164955147fe8","https://medium.com/@wscsfernando/optimizing-the-user-interaction-with-fitts-law-50012e8fb4bc","https://medium.com/@wscsfernando","https://medium.com/@wscsfernando"];
-  wcDown = (i, e) => { e.currentTarget.setPointerCapture(e.pointerId); this.wdrag = { i, sx: e.clientX, sy: e.clientY }; this.setState({ wDrag: i, wOff: [0, 0] }); };
-  wcMove = (i, e) => { if (!this.wdrag || this.wdrag.i !== i) return; this.setState({ wOff: [e.clientX - this.wdrag.sx, e.clientY - this.wdrag.sy] }); };
+  writeUrls = ["https://medium.com/@wscsfernando/simplifying-user-interfaces-with-the-law-of-proximity-9d994015f82a","https://medium.com/@wscsfernando/the-importance-of-millers-law-for-ux-design-164955147fe8","https://medium.com/@wscsfernando/optimizing-the-user-interaction-with-fitts-law-50012e8fb4bc","https://wscsfernando.medium.com/using-hicks-law-to-simplify-user-decisions-a-ux-psychology-principle-451dfef1d68c?sharedUserId=wscsfernando","https://wscsfernando.medium.com/use-of-color-psychology-to-enhance-user-experience-in-mobile-apps-5247d16d2b1e?sharedUserId=wscsfernando"];
+  wcDown = (i, e) => { e.currentTarget.setPointerCapture(e.pointerId); this.wdrag = { i, sx: e.clientX, sy: e.clientY, off: [0, 0] }; this.setState({ wDrag: i, wOff: [0, 0] }); };
+  wcMove = (i, e) => { if (!this.wdrag || this.wdrag.i !== i) return; this.wdrag.off = [e.clientX - this.wdrag.sx, e.clientY - this.wdrag.sy]; this.setState({ wOff: this.wdrag.off }); };
+  // New tab if the browser allows it; if it is blocked, open the article in this tab instead.
+  openArticle = (u) => { const w = window.open(u, '_blank'); if (!w) { window.location.href = u; return; } try { w.opener = null; } catch (_) {}
+    // Some ad blockers return a fake window or close the tab at once: if this page never lost focus, nothing opened.
+    setTimeout(() => { if (document.visibilityState === 'visible' && document.hasFocus()) window.location.href = u; }, 1000); };
   wcUp = (i) => {
-    if (!this.wdrag || this.wdrag.i !== i) return; const [x, y] = this.state.wOff || [0, 0]; this.wdrag = null;
-    if (Math.hypot(x, y) > 90) {
+    if (!this.wdrag || this.wdrag.i !== i) return; const [x, y] = this.wdrag.off; this.wdrag = null;
+    if (Math.hypot(x, y) > 40) {
       const fx = window.innerWidth + 200, fy = y - 120;
       this.setState({ wDrag: null, wFly: i, wFlyOff: [fx, fy] });
-      setTimeout(() => window.open(this.writeUrls[i], '_blank', 'noopener'), 420);
+      setTimeout(() => this.openArticle(this.writeUrls[i]), 420);
       setTimeout(() => this.setState({ wFly: null, wBack: i }), 900);
       setTimeout(() => this.setState({ wBack: null }), 1500);
     } else this.setState({ wDrag: null, wOff: [0, 0] });
@@ -1316,7 +1320,7 @@ class Component extends DCLogic {
       thumbs: [1, 2, 3, 4].map(k => { const i = ((this.state.work || 0) + k) % this.workCount; return { src: 'assets/work/design-' + (i + 1) + '.png?v=6', label: 'Show project ' + (i + 1), thumbOp: 1, tf: 'rotate(' + (k % 2 ? -1.5 : 1.5) + 'deg)', ring: '0 0 0 1px #EADBC4,0 1px 1.5px rgba(74,52,40,.3),0 5px 9px rgba(74,52,40,.16)', onClick: () => { this.setWork(i); this.startAuto(); } }; }),
       letsCall: () => window.open('https://cal.com/shivanthi', '_blank', 'noopener'), aboutEmailClick: () => this.copyEmail(), aboutEmailLabel: this.state.copied ? 'copied!' : 'wscsfernando@gmail.com',
       copyEmail: this.copyEmail, copied: !!this.state.copied, notCopied: !this.state.copied,
-      ...Object.fromEntries(this.writeUrls.map((u, i) => { const on = this.state.wDrag === i, fly = this.state.wFly === i, back = this.state.wBack === i, o = fly ? this.state.wFlyOff : on ? (this.state.wOff || [0, 0]) : [0, 0]; return ['wc' + i, { t: o[0] + 'px ' + o[1] + 'px', pegT: (-o[0]) + 'px ' + (-o[1]) + 'px', pegR: on || fly ? '28deg' : [-8, 6, -5, 8, -6][i] + 'deg', rot: fly ? '24deg' : on ? Math.max(-12, Math.min(12, o[0] / 14)) + 'deg' : '0deg', op: fly ? 0 : 1, d: on || back ? '0s' : fly ? '.7s cubic-bezier(.5,0,.75,0)' : '.45s cubic-bezier(.3,1.4,.5,1)', z: on || fly ? 5 : 1, cur: on ? 'grabbing' : 'grab', label: 'Drag to open article on Medium', down: (e) => this.wcDown(i, e), move: (e) => this.wcMove(i, e), up: () => this.wcUp(i), key: (e) => { if (e.key === 'Enter') window.open(u, '_blank', 'noopener'); } }]; })),
+      ...Object.fromEntries(this.writeUrls.map((u, i) => { const on = this.state.wDrag === i, fly = this.state.wFly === i, back = this.state.wBack === i, o = fly ? this.state.wFlyOff : on ? (this.state.wOff || [0, 0]) : [0, 0]; return ['wc' + i, { t: o[0] + 'px ' + o[1] + 'px', pegT: (-o[0]) + 'px ' + (-o[1]) + 'px', pegR: on || fly ? '28deg' : [-8, 6, -5, 8, -6][i] + 'deg', rot: fly ? '24deg' : on ? Math.max(-12, Math.min(12, o[0] / 14)) + 'deg' : '0deg', op: fly ? 0 : 1, d: on || back ? '0s' : fly ? '.7s cubic-bezier(.5,0,.75,0)' : '.45s cubic-bezier(.3,1.4,.5,1)', z: on || fly ? 5 : 1, cur: on ? 'grabbing' : 'grab', label: 'Drag to open article on Medium', down: (e) => this.wcDown(i, e), move: (e) => this.wcMove(i, e), up: () => this.wcUp(i), key: (e) => { if (e.key === 'Enter') this.openArticle(u); } }]; })),
       linkedinUrl: 'https://www.linkedin.com/in/shivanthi-fernando-0146a21a8/', dribbbleUrl: 'https://dribbble.com/shiv_fdo',
       csCols: (this.state.vw ?? 1200) < 900 ? 'minmax(0,1fr)' : 'minmax(260px,1fr) minmax(0,2fr)', csPos: (this.state.vw ?? 1200) < 900 ? 'relative' : 'sticky', csTop: (this.state.vw ?? 1200) < 900 ? '0px' : '28px', csMaxH: (this.state.vw ?? 1200) < 900 ? 'none' : 'calc(100vh - 56px)', csRightPT: (this.state.vw ?? 1200) < 900 ? '0px' : '72px',
       caseRef: this.caseRef, caseOpen: this.state.caseIdx != null, cs: this.caseVals(), closeCase: this.closeCase, openCase0: () => this.openCase(0), openCase1: () => this.openCase(1), openCase2: () => this.openCase(2), openCase3: () => this.openCase(3),
