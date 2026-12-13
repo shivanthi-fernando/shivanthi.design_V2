@@ -124,8 +124,8 @@ a:hover{color:#D9628F}
 </svg>
     </div>
     
-    <div style="position:absolute;right:0;top:{{ tipTop }};transition:top .35s ease,opacity .2s ease,transform .2s ease;width:230px;padding:8px 12px 7px;box-sizing:border-box;background-color:#EEF6EA;background-image:url(assets/paper-grain.svg);box-shadow:0 1px 1.5px rgba(74,52,40,.3),0 6px 12px rgba(74,52,40,.18);transform:rotate(-4deg) translateY({{ tipY }});opacity:{{ tipOpacity }};transition:opacity .2s ease,transform .25s ease;pointer-events:none;display:flex;flex-direction:column;gap:3px">
-      <span style="font-family:'Caveat Brush',cursive;font-size:22px;line-height:1.1;color:#4A3F42;text-align:center;text-wrap:balance">{{ tipTitle }}</span>
+    <div style="position:absolute;right:{{ tipRight }};top:{{ tipTop }};transition:top .35s ease,opacity .2s ease,transform .2s ease;width:{{ tipW }};padding:8px 12px 7px;box-sizing:border-box;background-color:#EEF6EA;background-image:url(assets/paper-grain.svg);box-shadow:0 1px 1.5px rgba(74,52,40,.3),0 6px 12px rgba(74,52,40,.18);transform:rotate(-4deg) translateY({{ tipY }});opacity:{{ tipOpacity }};transition:opacity .2s ease,transform .25s ease;pointer-events:none;display:flex;flex-direction:column;gap:3px">
+      <span style="font-family:'Caveat Brush',cursive;font-size:{{ tipFont }};line-height:1.1;color:#4A3F42;text-align:center;text-wrap:balance">{{ tipTitle }}</span>
     </div>
   </div>
 
@@ -1279,7 +1279,7 @@ class Component extends DCLogic {
           writeItems: this.writeTitles.map((t, i) => ({ title: t, url: this.writeUrls[i], n: i + 1, bg: ['#E6DCF3', '#F9D3E0', '#E9D8BC', '#F9D3E0', '#E6DCF3'][i], rot: ['-1deg', '.8deg', '-.6deg', '1deg', '-.8deg'][i] })), compactNav: compact, fullNav: !compact, menuOpen: open, menuLabel: open ? 'Close menu' : 'Open menu',
           hamPath: open ? 'M5 5L19 19M19 5L5 19' : 'M4 7h16M4 12h16M4 17h16',
           toggleMenu: () => this.setState({ menuOpen: !this.state.menuOpen }),
-          radioScale: mob ? '.7' : '.58', radioRight: compact ? 'calc(clamp(16px,5vw,64px) + 62px)' : 'clamp(20px,5vw,64px)',
+          radioScale: mob ? '.48' : '.58', radioRight: compact ? 'calc(clamp(16px,5vw,64px) + 62px)' : 'clamp(20px,5vw,64px)',
           writeHintML: mob ? '0px' : '30%', heroPadTop: mob ? '84px' : 'clamp(16px,4vh,40px)', heroCarJustify: mob ? 'center' : 'flex-start', heroCarW: mob ? 'min(82%,300px)' : 'clamp(290px,52vh,400px)',
           heroRightPT: mob ? '44px' : 'clamp(36px,9vh,96px)', heroRightPR: mob ? '0px' : '20px', heroRightPB: mob ? '24px' : '180px',
           portraitMax: mob ? 'min(250px,70vw)' : 'min(370px,47vh)', portraitLeft: mob ? '0px' : '-28px',
@@ -1306,8 +1306,9 @@ class Component extends DCLogic {
       btnTop: this.state.playing && (this.state.track || 0) === 0 ? '-3px' : '0px', globeBtnY: this.state.playing ? '3px' : '0px', nextTop: this.state.playing && (this.state.track || 0) === 1 ? '-3px' : '0px',
       playBtnLabel: this.state.playing && (this.state.track || 0) === 0 ? 'Stop Christmas music' : 'Play Christmas music', purpleLabel: this.state.playing && (this.state.track || 0) === 1 ? 'Stop lofi music' : 'Play lofi music', ledColor: this.state.playing ? '#D9628F' : '#E9D8BC',
       tapeColor: this.tracks[this.state.track || 0].color, spinState: this.state.playing ? 'running' : 'paused', notesOp: this.state.playing ? 1 : 0, spkScale: this.state.playing ? 1.06 : 1,
-      tipOpacity: (this.state.vw ?? 1200) < 640 ? 0 : !this.state.tipDone || (this.state.radioHover && !this.state.playing) ? 1 : 0, tipY: !this.state.tipDone || (this.state.radioHover && !this.state.playing) ? '0px' : '-6px',
-      tipTop: this.state.scrolled ? '154px' : '120px', tipTitle: 'Press play for a little Christmas tune!',
+      // Phones have no hover, so the tag shows under the globe at the top of the page whenever the music is off. Sizes are before radioScale.
+      ...(() => { const mob = (this.state.vw ?? 1200) < 640, show = mob ? !this.state.scrolled && !this.state.playing : !this.state.tipDone || (this.state.radioHover && !this.state.playing); return { tipOpacity: show ? 1 : 0, tipY: show ? '0px' : '-6px', tipRight: mob ? '-90px' : '0px', tipW: mob ? '286px' : '230px', tipFont: mob ? '28px' : '22px', tipTop: mob ? '124px' : this.state.scrolled ? '154px' : '120px' }; })(),
+      tipTitle: 'Press play for a little Christmas tune!',
       openLightbox: this.openLightbox, closeLightbox: this.closeLightbox, lbNext: this.lbNext, lbPrev: this.lbPrev, stopProp: (e) => e.stopPropagation(),
       lightboxOpen: !!this.state.lightbox, lbWorks: Array.from({ length: this.workCount }, (_, i) => ({ src: 'assets/work/design-' + (i + 1) + '.png?v=6', label: 'Project ' + (i + 1), disp: (this.state.work || 0) === i ? 'block' : 'none' })), lightboxSrc: 'assets/work/design-' + ((this.state.work || 0) + 1) + '.png?v=6', lightboxLabel: 'Project ' + ((this.state.work || 0) + 1),
       isDesignsTab: this.state.tab === 'designs', isCasesTab: (this.state.tab || 'cases') === 'cases', isAiTab: this.state.tab === 'ai', tabAiDash: this.state.tab === 'ai' ? 0 : 1, showAi: () => this.setState({ tab: 'ai' }),
